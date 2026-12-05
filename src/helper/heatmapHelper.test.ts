@@ -23,7 +23,7 @@ describe('heatmapHelper', () => {
       const cells = generateHeatmapCells({ [todayKey]: 4 }, 4);
 
       expect(cells).toHaveLength(28);
-      const lastCell = cells.at(-1);
+      const lastCell = cells[cells.length - 1];
       expect(lastCell).toEqual({
         dateKey: todayKey,
         count: 4,
