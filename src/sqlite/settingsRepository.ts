@@ -22,18 +22,38 @@ interface SettingsRow {
   theme: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function parseStoredSettings(raw: string): TimerSettings {
+  const parsed: unknown = JSON.parse(raw);
+  if (!isRecord(parsed)) {
+    return { ...DEFAULT_TIMER_SETTINGS };
+  }
+
+  const focusMinutes =
+    typeof parsed.focusMinutes === 'number' && Number.isFinite(parsed.focusMinutes)
+      ? Math.max(1, Math.round(parsed.focusMinutes))
+      : DEFAULT_TIMER_SETTINGS.focusMinutes;
+
+  const breakMinutes =
+    typeof parsed.breakMinutes === 'number' && Number.isFinite(parsed.breakMinutes)
+      ? Math.max(1, Math.round(parsed.breakMinutes))
+      : DEFAULT_TIMER_SETTINGS.breakMinutes;
+
+  const theme: ThemeMode = parsed.theme === 'light' ? 'light' : 'dark';
+
+  return { focusMinutes, breakMinutes, theme };
+}
+
 export async function getTimerSettings(): Promise<TimerSettings> {
   const db = await getDatabase();
   if (!db) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_TIMER_SETTINGS };
-      const parsed = JSON.parse(raw) as Partial<TimerSettings>;
-      return {
-        focusMinutes: parsed.focusMinutes ?? DEFAULT_TIMER_SETTINGS.focusMinutes,
-        breakMinutes: parsed.breakMinutes ?? DEFAULT_TIMER_SETTINGS.breakMinutes,
-        theme: parsed.theme === 'light' ? 'light' : 'dark',
-      };
+      return parseStoredSettings(raw);
     } catch {
       return { ...DEFAULT_TIMER_SETTINGS };
     }

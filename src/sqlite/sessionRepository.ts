@@ -37,10 +37,34 @@ interface SessionRow {
   completed_at: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isTimerMode(value: unknown): value is TimerMode {
+  return value === 'focus' || value === 'break';
+}
+
+function isPomodoroSession(value: unknown): value is PomodoroSession {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'number' &&
+    typeof value.title === 'string' &&
+    isTimerMode(value.mode) &&
+    typeof value.durationMinutes === 'number' &&
+    typeof value.completedRounds === 'number' &&
+    typeof value.dateKey === 'string' &&
+    typeof value.completedAt === 'string'
+  );
+}
+
 function readLocalSessions(): PomodoroSession[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PomodoroSession[]) : [];
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isPomodoroSession);
   } catch {
     return [];
   }

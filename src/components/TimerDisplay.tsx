@@ -12,6 +12,24 @@ interface TimerDisplayProps {
 const RADIUS = 104;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+function getStatusLabel(status: TimerStatus, mode: TimerMode): string {
+  const modeLabel = mode.toUpperCase();
+  switch (status) {
+    case 'idle':
+      return `READY • ${modeLabel}`;
+    case 'running':
+      return `RUNNING • ${modeLabel}`;
+    case 'paused':
+      return `PAUSED • ${modeLabel}`;
+    case 'completed':
+      return 'COMPLETED!';
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
+
 export function TimerDisplay({
   mode,
   status,
@@ -22,15 +40,7 @@ export function TimerDisplay({
   const progress = Math.min(1, Math.max(0, 1 - secondsLeft / safeTotal));
   const dashOffset = CIRCUMFERENCE * (1 - progress);
   const strokeColor = mode === 'focus' ? 'var(--accent-focus)' : 'var(--accent-break)';
-
-  const statusLabel =
-    status === 'idle'
-      ? `READY • ${mode.toUpperCase()}`
-      : status === 'running'
-        ? `RUNNING • ${mode.toUpperCase()}`
-        : status === 'paused'
-          ? `PAUSED • ${mode.toUpperCase()}`
-          : 'COMPLETED!';
+  const statusLabel = getStatusLabel(status, mode);
 
   return (
     <div className="relative grid h-60 w-60 place-items-center">

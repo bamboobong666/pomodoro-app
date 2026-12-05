@@ -29,7 +29,10 @@ export function useTimerSettings() {
   }, []);
 
   const updateDurations = useCallback(
-    async (focusMinutes: number, breakMinutes: number) => {
+    async ({
+      focusMinutes,
+      breakMinutes,
+    }: Pick<TimerSettings, 'focusMinutes' | 'breakMinutes'>) => {
       const next: TimerSettings = {
         ...settings,
         focusMinutes: Math.max(1, Math.round(focusMinutes)),

@@ -5,10 +5,15 @@ import {
 } from '@tauri-apps/plugin-notification';
 import { isTauriRuntime } from '../sqlite/db';
 
-export async function notifyTimerCompleted(
-  title: string,
-  body: string
-): Promise<void> {
+export interface TimerNotificationPayload {
+  title: string;
+  body: string;
+}
+
+export async function notifyTimerCompleted({
+  title,
+  body,
+}: TimerNotificationPayload): Promise<void> {
   try {
     if (isTauriRuntime()) {
       let granted = await isPermissionGranted();

@@ -35,8 +35,27 @@ export function useActivityData() {
   }, []);
 
   useEffect(() => {
-    void refresh(selectedDate);
-  }, [refresh, selectedDate]);
+    let active = true;
+    Promise.all([
+      getHeatmapCounts(),
+      getContributionTimeline(selectedDate),
+      getActivityStats(),
+    ])
+      .then(([heatmapCounts, sessions, activityStats]) => {
+        if (!active) return;
+        setCounts(heatmapCounts);
+        setTimeline(sessions);
+        setStats(activityStats);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedDate]);
 
   const selectDate = useCallback((dateKey?: string) => {
     setSelectedDate((prev) => (prev === dateKey ? undefined : dateKey));

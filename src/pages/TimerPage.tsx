@@ -8,7 +8,9 @@ import { TimerSettings } from '../sqlite/settingsRepository';
 
 interface TimerPageProps {
   settings: TimerSettings;
-  onUpdateDurations: (focusMinutes: number, breakMinutes: number) => Promise<void>;
+  onUpdateDurations: (
+    durations: Pick<TimerSettings, 'focusMinutes' | 'breakMinutes'>
+  ) => Promise<void>;
 }
 
 export function TimerPage({ settings, onUpdateDurations }: TimerPageProps) {
@@ -112,6 +114,7 @@ export function TimerPage({ settings, onUpdateDurations }: TimerPageProps) {
         </div>
 
         <TimerSettingsPanel
+          key={`${settings.focusMinutes}-${settings.breakMinutes}`}
           focusMinutes={settings.focusMinutes}
           breakMinutes={settings.breakMinutes}
           onSave={onUpdateDurations}

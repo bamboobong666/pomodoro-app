@@ -25,22 +25,19 @@ export function usePomodoroTimer({
 
   const endTimeRef = useRef<number | null>(null);
   const titleRef = useRef<string>(title);
-  titleRef.current = title;
+
+  useEffect(() => {
+    titleRef.current = title;
+  }, [title]);
 
   const totalSeconds = (mode === 'focus' ? focusMinutes : breakMinutes) * 60;
+  const displayedSeconds = status === 'idle' ? totalSeconds : secondsLeft;
 
   useEffect(() => {
     getTodayCompletedRounds()
       .then(setRoundsToday)
       .catch(() => setRoundsToday(0));
   }, []);
-
-  // Sync remaining time when settings change while idle
-  useEffect(() => {
-    if (status === 'idle' || status === 'completed') {
-      setSecondsLeft((mode === 'focus' ? focusMinutes : breakMinutes) * 60);
-    }
-  }, [focusMinutes, breakMinutes, mode, status]);
 
   const handleComplete = useCallback(
     async (completedMode: TimerMode, durationMinutes: number) => {
@@ -57,15 +54,15 @@ export function usePomodoroTimer({
         });
         const updatedRounds = await getTodayCompletedRounds();
         setRoundsToday(updatedRounds);
-        await notifyTimerCompleted(
-          'Focus Session Complete!',
-          `จบ "${sessionTitle}" ครบ ${durationMinutes} นาที (นับเป็น 1 รอบ)`
-        );
+        await notifyTimerCompleted({
+          title: 'Focus Session Complete!',
+          body: `จบ "${sessionTitle}" ครบ ${durationMinutes} นาที (นับเป็น 1 รอบ)`,
+        });
       } else {
-        await notifyTimerCompleted(
-          'Break Complete!',
-          `พักครบ ${durationMinutes} นาทีแล้ว พร้อมกลับมา Focus ต่อได้เลย`
-        );
+        await notifyTimerCompleted({
+          title: 'Break Complete!',
+          body: `พักครบ ${durationMinutes} นาทีแล้ว พร้อมกลับมา Focus ต่อได้เลย`,
+        });
       }
     },
     []
@@ -94,7 +91,7 @@ export function usePomodoroTimer({
   }, [status, mode, focusMinutes, breakMinutes, handleComplete, secondsLeft]);
 
   const start = useCallback(() => {
-    if (status === 'completed' || secondsLeft <= 0) {
+    if (status === 'idle' || status === 'completed' || secondsLeft <= 0) {
       const fresh = (mode === 'focus' ? focusMinutes : breakMinutes) * 60;
       setSecondsLeft(fresh);
       endTimeRef.current = Date.now() + fresh * 1000;
@@ -131,7 +128,7 @@ export function usePomodoroTimer({
     status,
     title,
     setTitle,
-    secondsLeft,
+    secondsLeft: displayedSeconds,
     totalSeconds,
     roundsToday,
     start,

@@ -1,10 +1,13 @@
 import { Check, Save, Settings } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
+import type { TimerSettings } from '../sqlite/settingsRepository';
+
+type TimerDurations = Pick<TimerSettings, 'focusMinutes' | 'breakMinutes'>;
 
 interface TimerSettingsPanelProps {
   focusMinutes: number;
   breakMinutes: number;
-  onSave: (focusMinutes: number, breakMinutes: number) => Promise<void>;
+  onSave: (durations: TimerDurations) => Promise<void>;
 }
 
 export function TimerSettingsPanel({
@@ -16,16 +19,11 @@ export function TimerSettingsPanel({
   const [breakInput, setBreakInput] = useState(String(breakMinutes));
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    setFocusInput(String(focusMinutes));
-    setBreakInput(String(breakMinutes));
-  }, [focusMinutes, breakMinutes]);
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const nextFocus = Math.max(1, parseInt(focusInput || '25', 10));
     const nextBreak = Math.max(1, parseInt(breakInput || '10', 10));
-    await onSave(nextFocus, nextBreak);
+    await onSave({ focusMinutes: nextFocus, breakMinutes: nextBreak });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1800);
   };
