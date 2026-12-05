@@ -114,6 +114,6 @@ npm run tauri build -- --target universal-apple-darwin
 
 ---
 
-## Open Source & Contribution
+## License
 
-โปรเจกต์นี้เปิดเป็น Open Source สามารถ Clone ไปทดลองใช้งาน ปรับแต่ง หรือต่อยอดได้ตามต้องการ หากพบปัญหาหรือต้องการเสนอฟีเจอร์เพิ่มเติม สามารถเปิด Issue หรือส่ง Pull Request ได้ทันที
+เผยแพร่ภายใต้สัญญาอนุญาต [MIT License](./LICENSE)
